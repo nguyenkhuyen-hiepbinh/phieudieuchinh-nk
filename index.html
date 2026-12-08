@@ -110,7 +110,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .top .sub{font-size:15px;color:var(--mute);margin-top:4px}
 .menuBtn{display:none;border:1px solid var(--line);background:var(--paper);border-radius:10px;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer}
 @media(max-width:1000px){.menuBtn{display:inline-flex}}
-.tr{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;flex:none}@media(max-width:1350px){.tr{flex-wrap:wrap;flex:1 1 auto}}
+.tr{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;flex:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500;white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--ok)}.dot.off{background:var(--red)}
 .icb{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:inline-grid;place-items:center;cursor:pointer}
@@ -133,18 +133,25 @@ button,select,input,textarea{font:inherit;color:inherit}
 main{padding:20px max(2.5vw,16px) 48px}
 .view[hidden]{display:none}
 .vh{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}.vh .ic{width:30px;height:30px;color:var(--pen);margin-top:2px}.vh p{margin:6px 0 0;color:var(--mute);font-size:15px}
-@media(max-width:1250px){.top{flex-wrap:wrap!important}}
+
 .top>div:nth-child(2){flex:1 1 auto}
 .card-h{flex-wrap:wrap}
 .nav .sub.ico button::before{display:none}
+.top{flex-wrap:nowrap!important;align-items:center}.top>.ttl{flex:1 1 auto;min-width:0}
+.top h1{font-size:clamp(19px,1.55vw,25px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}.subrow .sub{margin:0;font-size:14px;color:var(--mute)}
+.subrow .chip{padding:4px 11px;font-size:13px}
+.tr{flex:none!important;flex-wrap:nowrap!important;margin-left:auto}
+.who div{min-width:0!important}.who{gap:8px}
+.nav button[hidden]{display:none!important}
+@media(max-width:1100px){.top h1{white-space:normal}}
+@media(max-width:560px){.top{flex-wrap:wrap!important}.tr{margin-left:0}}
 @media(max-width:700px){.who div,.tgl .sw{display:none}.top h1{font-size:19px}.chip{padding:6px 10px;font-size:13px}}
 </style>
 <header class="top">
   <button class="menuBtn" id="bMenu" aria-label="Mở menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-  <div><h1>Tổng hợp phiếu điều chỉnh điểm bài kiểm tra</h1><div class="sub" id="subLine">Phòng Học vụ</div></div>
+  <div class="ttl"><h1>Tổng hợp phiếu điều chỉnh điểm bài kiểm tra</h1><div class="subrow"><span class="sub" id="subLine">Phòng Học vụ</span><span class="chip"><span class="dot" id="dAi"></span><span id="tAi">AI: đang kiểm tra</span></span><span class="chip"><span class="dot" id="dDb"></span><span id="tDb">CSDL: đang kết nối</span></span></div></div>
   <div class="tr">
-    <span class="chip"><span class="dot" id="dAi"></span><span id="tAi">AI: đang kiểm tra</span></span>
-    <span class="chip"><span class="dot" id="dDb"></span><span id="tDb">CSDL: đang kết nối</span></span>
     <button class="icb" id="bBell" aria-label="Thông báo"><svg class="ic"><use href="#i-bell"/></svg><span class="badge" id="bellN" hidden>0</span></button>
     <button class="tgl" id="bTheme" aria-label="Đổi giao diện sáng tối"><svg class="ic" id="thIc"><use href="#i-sun"/></svg><span class="sw"></span></button>
     <button class="who" id="bWho" aria-label="Tài khoản"><span class="av" id="av">HV</span><div><b id="whoN">Học vụ</b><span id="whoR">Phòng Học vụ</span></div><svg class="ic"><use href="#i-chev"/></svg></button>
