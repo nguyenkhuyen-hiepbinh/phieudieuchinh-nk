@@ -95,6 +95,7 @@ button,select,input,textarea{font:inherit;color:inherit}
     <div class="sub ico" id="g2" style="padding-left:0">
       <button data-nav="backup" style="font-size:15px"><svg class="ic"><use href="#i-db"/></svg>Sao lưu &amp; khôi phục</button>
       <button data-nav="log" style="font-size:15px"><svg class="ic"><use href="#i-clock"/></svg>Nhật ký hoạt động</button>
+      <button data-nav="aiset" style="font-size:15px" hidden><svg class="ic"><use href="#i-gear"/></svg>Cài đặt AI</button>
       <button data-nav="hd" style="font-size:15px"><svg class="ic"><use href="#i-help"/></svg>Hướng dẫn</button>
     </div>
   </nav>
@@ -373,6 +374,21 @@ table.rt{border-collapse:collapse;width:100%;font-size:14px}#groups .rt{min-widt
   </div>
 </section>
 
+<style>.warnred{background:light-dark(#fdecea,#3a1513);color:light-dark(#7a1712,#ffb4ab);border:2px solid var(--red);border-radius:10px;padding:10px 14px;font-weight:600}.gst{margin-top:12px;font-size:15px}.gst.ok{color:var(--ok)}.gst.err{color:var(--red)}</style>
+<section class="view" id="v-aiset" hidden>
+  <div class="vh"><svg class="ic"><use href="#i-gear"/></svg><div><h2>Cài đặt AI (Gemini)</h2><p>Bản web đọc phiếu bằng AI Gemini qua máy chủ riêng của trường. Khoá API nằm trên máy chủ, trang chỉ cần mật khẩu.</p></div></div>
+  <div class="card" style="max-width:720px">
+    <div class="fhead" style="grid-template-columns:minmax(0,1fr)">
+      <div class="fld"><label for="gUrl">Địa chỉ máy chủ AI</label><input id="gUrl" placeholder="https://phieudieuchinh-ai.onrender.com"></div>
+      <div class="fld"><label for="gPass">Mật khẩu máy chủ AI</label><input id="gPass" type="password" autocomplete="current-password" placeholder="Mật khẩu do người phụ trách cung cấp"></div>
+      <label class="chk"><input type="checkbox" id="gRem">Nhớ mật khẩu trên máy này (không bật trên máy dùng chung)</label>
+    </div>
+    <div class="acts" style="margin-top:14px"><button class="btn pri" id="gConn">Kết nối</button><button class="btn" id="gOff">Tắt AI, chỉ nhập tay</button></div>
+    <div class="gst" id="gSt"></div>
+    <p class="muted small" style="margin:14px 0 0">Lần kết nối đầu trong ngày có thể mất khoảng 1 phút vì máy chủ miễn phí của Render đang "ngủ". Ảnh phiếu chỉ được gửi tới máy chủ để Gemini đọc, máy chủ không lưu ảnh.</p>
+  </div>
+</section>
+
 <section class="view" id="v-log" hidden>
   <div class="vh"><svg class="ic"><use href="#i-clock"/></svg><div><h2>Nhật ký hoạt động</h2><p>Ghi lại việc nạp, lưu, sửa, xoá, khôi phục và xuất báo cáo (300 sự kiện gần nhất).</p></div></div>
   <div class="sotools"><div class="fld" style="width:220px"><label for="logF">Loại hoạt động</label><select id="logF"><option value="">Tất cả</option><option value="nap">Nạp và đọc phiếu</option><option value="luu">Lưu phiếu</option><option value="sua">Cập nhật phiếu</option><option value="xoa">Xoá phiếu</option><option value="khac">Sao lưu, khôi phục, xuất file</option></select></div></div>
@@ -523,12 +539,46 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(b.dataset.act==='aitest'){b.disabled=true;await aiTest()}
   if(b.dataset.act==='diag'){const d=S.diag||{};const txt=['Chẩn đoán trang Tổng hợp phiếu điều chỉnh điểm',`Thời điểm: ${new Date().toLocaleString('vi-VN')}`,`Trong khung Claude: ${d.claude?'có':'không'}`,`AI (sample): ${d.sample?'có':'không'}`,`Giới hạn AI: ${d.limits||'-'}`,`Gửi ảnh: ${d.images==null?'-':d.images?'được':'không'}`,`CSDL: ${S.dbState}`,`Người dùng có id: ${S.meId?'có':'không'}, có tên: ${S.meName?'có':'không'}, vai trò: ${S.role||'-'}, chỉ xem: ${S.readOnly?'có':'không'}`,`Kiểm tra: ${(d.test||'chưa chạy').replace(/<br>/g,' | ')}`,`Trình duyệt: ${d.ua}`].join('\n');
     try{await navigator.clipboard.writeText(txt);toast('Đã chép thông tin chẩn đoán, hãy gửi cho người phụ trách')}catch{await confirmBox('Thông tin chẩn đoán',txt,'Đóng')}}});
+function webNotice(){try{if(localStorage.getItem('pdc.hideweb')){notice('web','');return}}catch{}
+  notice('web',`<b>Bản web: ${S.sample?'AI Gemini đọc phiếu':'nhập tay'}, dữ liệu lưu trên trình duyệt của máy này.</b><p>${S.sample?'Ảnh scan được gửi tới máy chủ AI của trường để Gemini đọc, không lưu lại ở đâu và bị xoá khỏi máy khi lưu phiếu.':'Ảnh scan không gửi đi đâu và bị xoá khi lưu phiếu.'} Mỗi máy có sổ riêng: cuối mỗi đợt hãy vào <b>Sao lưu &amp; khôi phục</b> tải bản sao lưu; muốn gộp nhiều máy, dùng <b>Khôi phục</b> trên một máy để nhập các bản sao lưu vào. Xoá dữ liệu trình duyệt sẽ mất sổ.</p><div class="acts" style="margin-top:8px"><button class="btn" data-act="hideweb">Đã hiểu, ẩn thông báo</button></div>`)}
 function webMode(){S.web=true;S.aiState='web';S.dbState='local';
   setChip('#dAi','#tAi','on','Nhập tay');setChip('#dDb','#tDb','on','Lưu trên máy này');
   $('#dAi').className='dot';
   const sub=$('#v-nap .vh p');if(sub)sub.textContent='Tải lên ảnh scan phiếu (JPG, PNG, PDF). Mỗi trang thành một phiếu để nhập tay, ảnh nằm bên cạnh để đối chiếu.';
-  notice('web','<b>Bản web: nhập tay, dữ liệu lưu trên trình duyệt của máy này.</b><p>Ảnh scan không gửi đi đâu và bị xoá khi lưu phiếu. Mỗi máy có sổ riêng: cuối mỗi đợt hãy vào <b>Sao lưu &amp; khôi phục</b> tải bản sao lưu; muốn gộp nhiều máy, dùng <b>Khôi phục</b> trên một máy để nhập các bản sao lưu vào. Xoá dữ liệu trình duyệt sẽ mất sổ.</p><div class="acts" style="margin-top:8px"><button class="btn" data-act="hideweb">Đã hiểu, ẩn thông báo</button></div>');
-  try{if(localStorage.getItem('pdc.hideweb'))notice('web','')}catch{}}
+  webNotice();
+  const nb=$('[data-nav=aiset]');if(nb)nb.hidden=false;gemInit()}
+const GDEF='https://phieudieuchinh-ai.onrender.com';
+function gemCfg(){const c=ls.get('pdc.gem',{});return{url:(c.url||GDEF).replace(/\/+$/,''),pass:c.pass||S.gemPass||'',rem:!!c.rem,off:!!c.off}}
+function gemSt(t,cls=''){const e=$('#gSt');if(e){e.className='gst '+cls;e.textContent=t}}
+function gemInit(){const c=gemCfg();$('#gUrl').value=c.url;$('#gPass').value=c.pass;$('#gRem').checked=c.rem;
+  $('#gConn').onclick=()=>{const url=$('#gUrl').value.trim().replace(/\/+$/,'')||GDEF,pass=$('#gPass').value,rem=$('#gRem').checked;
+    if(!/^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)){gemSt('Địa chỉ máy chủ phải bắt đầu bằng https://','err');return}
+    S.gemPass=pass;ls.set('pdc.gem',{url,rem,pass:rem?pass:'',off:false});gemConnect(true)};
+  $('#gOff').onclick=()=>{const c=gemCfg();ls.set('pdc.gem',{url:c.url,rem:c.rem,pass:c.rem?c.pass:'',off:true});S.sample=null;S.aiState='web';setChip('#dAi','#tAi','on','Nhập tay');$('#dAi').className='dot';notice('gtest','');webNotice();gemSt('Đã tắt AI. Trang chuyển sang nhập tay.');renderQueue();renderStatus()};
+  if(c.pass&&!c.off)gemConnect(false);else if(!c.off)notice('gset','<b>Bản web có thể đọc phiếu bằng AI Gemini.</b><p>Nhập mật khẩu máy chủ AI trong <b>Cài đặt AI</b> để bật.</p><div class="acts" style="margin-top:8px"><button class="btn" data-go="aiset">Mở Cài đặt AI</button></div>')}
+async function gemFetch(path,opt={},ms=95000){const c=gemCfg();const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(c.url+path,{...opt,signal:ctl.signal,headers:{...(opt.headers||{}),'X-App-Password':c.pass}});const j=await r.json().catch(()=>({}));return{r,j}}
+  finally{clearTimeout(t)}}
+async function gemConnect(manual){const c=gemCfg();if(!c.pass){gemSt('Chưa nhập mật khẩu.','err');return}
+  setChip('#dAi','#tAi','','AI: đang kết nối…');gemSt('Đang đánh thức và kiểm tra máy chủ AI… (có thể mất tới 1 phút)');
+  try{const h=await gemFetch('/api/health',{},95000);if(!h.r.ok||!h.j.app)throw new Error('Địa chỉ này không phải máy chủ AI của trang');
+    if(h.j.missing&&h.j.missing.length)throw new Error('Máy chủ chưa được cài: '+h.j.missing.join(', '));
+    const k=await gemFetch('/api/check',{method:'POST'},30000);
+    if(k.r.status===401)throw new Error('Sai mật khẩu máy chủ AI');if(!k.r.ok)throw new Error(k.j.error||('Lỗi '+k.r.status));
+    S.sample=gemSample;S.aiState='on';S.gemModel=k.j.model;setChip('#dAi','#tAi','on','AI: Gemini sẵn sàng');notice('gset','');webNotice();
+    notice('gtest',k.j.test?'<div class="warnred">ĐANG THỬ NGHIỆM với gói Gemini miễn phí: CHỈ dùng phiếu giả (tên, điểm bịa). Không nạp phiếu thật có tên học sinh cho tới khi người phụ trách chuyển sang gói trả phí và tắt chế độ thử nghiệm.</div>':'');
+    const sub=$('#v-nap .vh p');if(sub)sub.textContent='Tải lên ảnh scan phiếu (JPG, PNG, PDF) để AI Gemini đọc, rồi duyệt đối chiếu với ảnh.';
+    gemSt('Đã kết nối. Mẫu AI: '+k.j.model+(k.j.test?' · chế độ thử nghiệm':''),'ok');if(manual)toast('Đã bật AI Gemini')}
+  catch(e){S.sample=null;S.aiState='web';setChip('#dAi','#tAi','off','AI: chưa kết nối');gemSt((e.name==='AbortError'?'Máy chủ không trả lời (đang ngủ hoặc sai địa chỉ). Thử Kết nối lại sau ít phút.':e.message||'Không kết nối được')+'','err');
+    notice('gset','<b>Chưa kết nối được máy chủ AI.</b><p>'+esc(e.name==='AbortError'?'Máy chủ không trả lời.':e.message||'')+' Trong lúc chờ, vẫn nhập tay được.</p><div class="acts" style="margin-top:8px"><button class="btn" data-go="aiset">Mở Cài đặt AI</button></div>')}
+  renderQueue();renderStatus()}
+async function gemSample(prompt,opts={}){const blob=(opts.images||[])[0];if(!blob)throw{code:'invalid_request',message:'thiếu ảnh'};
+  const image=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(blob)});
+  let o;try{o=await gemFetch('/api/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image})},150000)}
+  catch(e){throw{code:'upstream_error',detail:e.name==='AbortError'?'máy chủ AI trả lời quá lâu':'không kết nối được máy chủ AI'}}
+  const{r,j}=o;if(r.ok&&j.text)return{text:j.text};
+  const detail=j.error||('lỗi '+r.status);
+  throw{code:r.status===401?'not_granted':r.status===429?'rate_limited':r.status===503?'sampling_disabled':'upstream_error',detail,message:detail}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=hideweb]')){try{localStorage.setItem('pdc.hideweb','1')}catch{}notice('web','')}});
 function setChip(d,t,state,text){$(d).className='dot '+state;$(t).textContent=text}
 (async()=>{
@@ -566,7 +616,7 @@ function renderStorage(){const s=S.store,pct=s?Math.min(100,s.used/s.max*100):0,
   $$('.mBar').forEach(b=>b.style.width=pct+'%');$$('.mTxt').forEach(e=>{e.textContent=t;e.title=s?'Theo '+s.label:''})}
 
 /* ---------- điều hướng ---------- */
-const TITLES={home:'Trang chủ',nap:'Nạp phiếu scan',duyet:'Duyệt phiếu',bc:'Báo cáo tổng hợp',so:'Sổ phiếu đã lưu',backup:'Sao lưu & khôi phục',log:'Nhật ký hoạt động',hd:'Hướng dẫn'};
+const TITLES={home:'Trang chủ',nap:'Nạp phiếu scan',duyet:'Duyệt phiếu',bc:'Báo cáo tổng hợp',so:'Sổ phiếu đã lưu',backup:'Sao lưu & khôi phục',log:'Nhật ký hoạt động',aiset:'Cài đặt AI',hd:'Hướng dẫn'};
 function show(v){S.view=v;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));$$('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===v));
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);closePops();$('#side').classList.remove('open');$('#scrim').classList.remove('on');
   if(v==='bc')renderReport();if(v==='duyet')renderDuyet();if(v==='so')renderSo();if(v==='home')renderHome();if(v==='log')renderLogs();if(v==='nap')renderQueue();window.scrollTo(0,0)}
@@ -593,7 +643,7 @@ function renderBell(){const it=[];const pend=S.pending.length,qerr=S.queue.filte
   if(notes.ai)it.push(['info','AI đọc ảnh chưa dùng được ở máy này','hd']);if(notes.ro)it.push(['info','Bạn đang ở quyền chỉ xem','hd']);if(notes.localdb)it.push(['alert','Sổ chung lỗi, đang lưu trên máy','backup']);
   const b=$('#bellN');b.textContent=it.length;b.hidden=!it.length;
   $('#bellList').innerHTML=it.length?it.map(([i,t,go])=>`<li>${ic(i)}<span style="flex:1">${esc(t)}</span><button class="lk" data-go="${go}">Xem</button></li>`).join(''):'<li class="muted">Không có thông báo mới.</li>'}
-function renderStatus(){const el=$('#statusBar');if(!el)return;if(S.web){el.className='status ok';el.innerHTML=ic('okc')+'<span><b>Sẵn sàng</b> nạp phiếu để nhập tay. Dữ liệu lưu trên trình duyệt của máy này, nhớ sao lưu định kỳ.</span>';return}const ok=S.aiState==='on'&&S.dbState==='on';
+function renderStatus(){const el=$('#statusBar');if(!el)return;if(S.web){el.className='status ok';el.innerHTML=ic('okc')+'<span><b>Sẵn sàng</b> nạp phiếu '+(S.sample?'để AI Gemini đọc':'để nhập tay')+'. Dữ liệu lưu trên trình duyệt của máy này, nhớ sao lưu định kỳ.</span>';return}const ok=S.aiState==='on'&&S.dbState==='on';
   const t=ok?'<b>Đã sẵn sàng</b> nạp phiếu. AI và cơ sở dữ liệu đang hoạt động ổn định.':S.aiState==='check'||S.dbState==='check'?'Đang kiểm tra AI và cơ sở dữ liệu…':
     `${S.aiState==='on'?'AI sẵn sàng':'AI chưa dùng được, có thể nhập tay'} · ${S.dbState==='on'?'cơ sở dữ liệu đã kết nối':'dữ liệu đang lưu trên máy này'}.`;
   el.className='status '+(ok?'ok':'warn');el.innerHTML=ic(ok?'okc':'alert')+'<span>'+t+'</span>'}
@@ -706,7 +756,7 @@ $('#bRead').onclick=async()=>{
       }else if(j.loai_trang==='khac'){x.msg='Không phải phiếu điều chỉnh điểm, bỏ qua'}
       else{const p=fromAI(j,x);S.pending.push(p);made++;lastFront={p,file:x.file,page:x.page};x.msg=`${p.mon||'?'} · ${p.lop||'?'} · ${p.rows.filter(filled).length} HS`}
       x.st='xong';ok++;savePending();updCount();
-    }catch(e){err++;x.st='loi';x.msg=e&&AIERR[e.code]?'AI: '+AIERR[e.code]:'Không đọc được: '+((e&&e.message)||'lỗi');
+    }catch(e){err++;x.st='loi';x.msg=e&&(e.detail||AIERR[e.code])?'AI: '+(e.detail||AIERR[e.code]):'Không đọc được: '+((e&&e.message)||'lỗi');
       if(e&&['not_granted','rate_limited','sampling_disabled','images_unavailable','session_expired','capability_disabled'].includes(e.code))S.stop=true}
     renderQueue()}
   S.running=false;renderQueue();if(ok||err)logEvent('nap',`Đọc ${ok+err} trang từ ${files.size} file: ${made} phiếu mới`,{pages:ok+err,ok,err});
